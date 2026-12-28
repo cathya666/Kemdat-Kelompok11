@@ -1,0 +1,25 @@
+{
+  "confirmed": false,
+  "release": {
+    "k": 5,
+    "l": 2,
+    "age_band_width": 10,
+    "postal_prefix_len": 3,
+    "occupation_groups": {
+      "student": "education",
+      "teacher": "education",
+      "lecturer": "education",
+      "nurse": "health",
+      "doctor": "health",
+      "engineer": "other",
+      "developer": "other",
+      "trader": "other"
+    },
+    "max_suppression_pct": 35
+  },
+  "backup": {
+    "rpo_hours": 24,
+    "rto_minutes": 30,
+    "retention_count": 7
+  }
+}
