@@ -5,7 +5,6 @@ import (
 	"errors"
 
 	"onprem_release/internal/model"
-	"onprem_release/internal/todo"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -89,9 +88,28 @@ func (s *Store) GetUserByID(
 // TASK S3 — return every raw participant ordered by id (used only to build a release).
 // Columns: id, full_name, phone, age, gender, postal_code, occupation, health_condition.
 // Return an empty slice, not nil, when the table is empty. Do not forget rows.Close() and rows.Err().
+// >>> [HABIBIE - JOB 2] S3 : mulai
 func (s *Store) AllParticipants(ctx context.Context) ([]model.Participant, error) {
-	return nil, todo.ErrNotImplemented
+	rows, err := s.DB.Query(ctx,
+		`SELECT id, full_name, phone, age, gender, postal_code, occupation, health_condition
+		 FROM participants ORDER BY id`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	list := []model.Participant{}
+	for rows.Next() {
+		var p model.Participant
+		if err := rows.Scan(&p.ID, &p.FullName, &p.Phone, &p.Age, &p.Gender,
+			&p.PostalCode, &p.Occupation, &p.HealthCondition); err != nil {
+			return nil, err
+		}
+		list = append(list, p)
+	}
+	return list, rows.Err()
 }
+// <<< [HABIBIE - JOB 2] S3 : selesai
 
 // TASK S4 — write one audit log row.
 // Columns: user_id (may be NULL: l.UserID is a *int), username, method, path, query,
@@ -141,6 +159,15 @@ func (s *Store) InsertAuditLog(
 // TASK S5 — save a release and return its new id.
 // Table releases: created_by, report (JSON text), data (JSON text); id and created_at are automatic.
 // Hint: INSERT ... RETURNING id, then Scan(&id).
+// >>> [HABIBIE - JOB 2] S5 : mulai
 func (s *Store) SaveRelease(ctx context.Context, createdBy, reportJSON, dataJSON string) (int, error) {
-	return 0, todo.ErrNotImplemented
+	var id int
+	err := s.DB.QueryRow(ctx,
+		`INSERT INTO releases (created_by, report, data) VALUES ($1, $2, $3) RETURNING id`,
+		createdBy, reportJSON, dataJSON).Scan(&id)
+	if err != nil {
+		return 0, err
+	}
+	return id, nil
 }
+// <<< [HABIBIE - JOB 2] S5 : selesai
