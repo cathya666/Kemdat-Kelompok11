@@ -2,7 +2,7 @@
   "confirmed": false,
   "release": {
     "k": 5,
-    "l": 2,
+    "l": 3,
     "age_band_width": 10,
     "postal_prefix_len": 3,
     "occupation_groups": {
